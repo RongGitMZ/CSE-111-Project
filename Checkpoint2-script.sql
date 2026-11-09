@@ -1,299 +1,78 @@
+
+-- ============================================================
+-- CSE 111 - Checkpoint 2
+-- Warehouse Management System
+-- Team Members: Juan Chavez, Marvin Zhang
+-- ============================================================
+-- SCHEMA MODIFICATIONS SINCE CHECKPOINT 1
+
+-- 1. Renamed the wlocation table to warehouse and updated
+--    its attributes to better match the E/R diagram.
+
+-- 2. Fixed the warehouse foreign key references in the
+--    productstock and sales tables to match the renamed
+--    warehouse table and its primary key.
+-- ============================================================
+-- MEMBER CONTRIBUTIONS
+-- Member 1: Juan Chavez
+-- Member 2: Marvin Zhang
+-- ============================================================
+
+-- SECTION 1: SIMPLE STATEMENTS
+-- Statement 01: Member 1: 0%, Member 2: 100%
+-- Statement 02: Member 1: 0%, Member 2: 100%
+-- Statement 03: Member 1: 0%, Member 2: 100%
+-- Statement 04: Member 1: 0%, Member 2: 100%
+-- Statement 05: Member 1: 0%, Member 2: 100%
+-- Statement 06: Member 1: 0%, Member 2: 100%
+-- Statement 07: Member 1: 25%, Member 2: 75%
+-- Statement 08: Member 1: 25%, Member 2: 75%
+-- Statement 09: Member 1: 25%, Member 2: 75%
+-- Statement 10: Member 1: 25%, Member 2: 75%
+-- Statement 11: Member 1: 25%, Member 2: 75%
+-- Statement 12: Member 1: 25%, Member 2: 75%
+
+-- SECTION 2: INTERMEDIATE STATEMENTS
+-- Statement 13: Member 1: 0%, Member 2: 100%
+-- Statement 14: Member 1: 0%, Member 2: 100%
+-- Statement 15: Member 1: 0%, Member 2: 100%
+-- Statement 16: Member 1: 0%, Member 2: 100%
+-- Statement 17: Member 1: 0%, Member 2: 100%
+-- Statement 18: Member 1: 0%, Member 2: 100%
+-- Statement 19: Member 1: 0%, Member 2: 100%
+-- Statement 20: Member 1: 0%, Member 2: 100%
+-- Statement 21: Member 1: 0%, Member 2: 100%
+-- Statement 22: Member 1: 0%, Member 2: 100%
+
+-- SECTION 3: COMPLEX STATEMENTS
+-- Statement 23: Member 1: 100%, Member 2: 0%
+-- Statement 24: Member 1: 100%, Member 2: 0%
+-- Statement 25: Member 1: 100%, Member 2: 0%
+-- Statement 26: Member 1: 100%, Member 2: 0%
+-- Statement 27: Member 1: 100%, Member 2: 0%
+-- Statement 28: Member 1: 100%, Member 2: 0%
+-- Statement 29: Member 1: 100%, Member 2: 0%
+-- Statement 30: Member 1: 100%, Member 2: 0%
+-- Statement 31: Member 1: 100%, Member 2: 0%
+-- Statement 32: Member 1: 100%, Member 2: 0%
+-- ============================================================
+
+-- SECTION 1: SIMPLE STATEMENTS (1-12)
+-- 1: Add Student Membership
+-- Inserts a new student membership plan with a $25 annual fee.
 INSERT INTO membership
-(m_membershipkey, m_name, m_annualfee, m_description)
-VALUES
-(1, 'Gold Star', 65.00, 'Standard personal membership'),
-(2, 'Executive', 130.00, 'Premium membership with additional benefits'),
-(3, 'Business', 65.00, 'Membership intended for business customers');
+VALUES (4, 'student', 25.00, 'student membership');
 
+-- 2: Add Warehouse
+-- Inserts a new warehouse location into the database.
 INSERT INTO warehouse
-(w_warehousekey, w_address, w_comment)
-VALUES
-(1, '100 Main St', 'Central warehouse'),
-(2, '250 Oak Ave', 'North warehouse'),
-(3, '500 Market Rd', 'South warehouse'),
-(4, '725 Commerce Dr', 'Regional warehouse');
+VALUES (5, '300 Warehouse Road', 'New warehouse');
 
-INSERT INTO product
-(p_partkey, p_name, p_mfgr, p_brand, p_type, p_retailprice, p_comment)
-VALUES
-(101, 'Paper Towels', 'Kirkland', 'Kirkland', 'Household', 24.99, '12-pack'),
-(102, 'Bottled Water', 'Kirkland', 'Kirkland', 'Beverage', 4.99, '40-pack'),
-(103, 'Organic Bananas', 'Fresh Farms', 'FreshFarm', 'Produce', 2.49, 'Organic'),
-(104, '65 Inch Television', 'Samsung', 'Samsung', 'Electronics', 649.99, '4K UHD'),
-(105, 'Laundry Detergent', 'Procter Gamble', 'Tide', 'Household', 21.99, 'Liquid'),
-(106, 'Roasted Chicken', 'CostlyCo Foods', 'CostlyCo', 'Prepared Food', 5.99, 'Hot food'),
-(107, 'Laptop Computer', 'Lenovo', 'Lenovo', 'Electronics', 799.99, '15 inch'),
-(108, 'Olive Oil', 'Kirkland', 'Kirkland', 'Grocery', 19.99, 'Extra virgin'),
-(109, 'Office Chair', 'OfficeWorks', 'WorkPro', 'Furniture', 149.99, 'Mesh chair'),
-(110, 'Coffee Beans', 'Star Coffee', 'StarCoffee', 'Grocery', 16.99, 'Dark roast');
-
-INSERT INTO supplier
-(s_suppkey, s_name, s_address, s_phone, s_acctbal, s_comment)
-VALUES
-(201, 'Pacific Goods Co', '10 Supply Way', '2095551001', 1200.00, 'General goods supplier'),
-(202, 'Fresh Farms LLC', '50 Orchard Rd', '2095551002', 800.00, 'Produce supplier'),
-(203, 'TechSource Inc', '900 Tech Blvd', '2095551003', 5500.00, 'Electronics supplier'),
-(204, 'Home Supply Corp', '75 Industrial Dr', '2095551004', 2100.00, 'Household supplier'),
-(205, 'Food Distribution Co', '300 Food Ave', '2095551005', 1750.00, 'Food supplier'),
-(206, 'Office Wholesale', '610 Business Ln', '2095551006', 950.00, 'Furniture supplier');
-
-INSERT INTO customer
-(c_custkey, c_name, c_address, c_phone,
- c_membershipkey, c_acctbal, c_mktsegment, c_comment)
-VALUES
-(1001, 'Alice Smith', '12 Pine St', '2095552001', 1, 0.00, 'HOUSEHOLD', 'Regular customer'),
-(1002, 'Bob Johnson', '34 Lake Ave', '2095552002', 2, 20.00, 'HOUSEHOLD', 'Executive member'),
-(1003, 'Carla Gomez', '56 Cedar Rd', '2095552003', 1, 0.00, 'HOUSEHOLD', 'New member'),
-(1004, 'Delta Office LLC', '88 Commerce St', '2095552004', 3, 200.00, 'BUSINESS', 'Business account'),
-(1005, 'Ethan Lee', '90 Hill Dr', '2095552005', 2, 10.00, 'HOUSEHOLD', 'Frequent shopper'),
-(1006, 'Fresh Cafe LLC', '44 Market St', '2095552006', 3, 350.00, 'BUSINESS', 'Restaurant customer');
-
-INSERT INTO productsupply
-(ps_prodkey, ps_suppkey, ps_availqty, ps_resuppcost, ps_comment)
-VALUES
-(101, 201, 500, 17.00, 'Primary paper supplier'),
-(101, 204, 250, 18.25, 'Backup paper supplier'),
-
-(102, 201, 900, 2.50, 'Bulk water supply'),
-(102, 205, 600, 2.75, 'Secondary water supplier'),
-
-(103, 202, 400, 1.25, 'Fresh produce'),
-
-(104, 203, 75, 500.00, 'Television supplier'),
-
-(105, 204, 300, 14.50, 'Detergent supplier'),
-
-(106, 205, 200, 3.00, 'Prepared food ingredients'),
-
-(107, 203, 100, 620.00, 'Laptop supplier'),
-
-(108, 201, 350, 12.00, 'Imported olive oil'),
-(108, 205, 200, 12.75, 'Secondary olive oil supply'),
-
-(109, 206, 120, 95.00, 'Office furniture'),
-
-(110, 205, 500, 10.00, 'Coffee supplier');
-
-INSERT INTO productstock
-(st_prodkey, st_warehousekey, st_quantity)
-VALUES
-(101, 1, 150),
-(101, 2, 80),
-(101, 3, 120),
-
-(102, 1, 300),
-(102, 2, 250),
-(102, 4, 180),
-
-(103, 1, 75),
-(103, 3, 60),
-
-(104, 1, 15),
-(104, 2, 8),
-
-(105, 1, 90),
-(105, 2, 65),
-(105, 4, 40),
-
-(106, 1, 45),
-(106, 3, 35),
-
-(107, 2, 12),
-(107, 4, 20),
-
-(108, 1, 85),
-(108, 3, 75),
-
-(109, 2, 30),
-(109, 4, 25),
-
-(110, 1, 100),
-(110, 2, 70),
-(110, 3, 90);
-
-INSERT INTO sales
-(s_orderkey, s_custkey, s_warehousekey,
- s_orderstatus, s_totalprice, s_orderdate,
- s_orderpriority, s_clerk, s_comment)
-VALUES
-(5001, 1001, 1, 'C', 59.97, '2026-09-01', 'Normal', 'Clerk01', 'Completed purchase'),
-(5002, 1002, 1, 'C', 654.98, '2026-09-03', 'High', 'Clerk02', 'Electronics purchase'),
-(5003, 1003, 2, 'C', 46.97, '2026-09-05', 'Normal', 'Clerk03', 'Household purchase'),
-(5004, 1004, 2, 'C', 449.97, '2026-09-07', 'High', 'Clerk03', 'Business purchase'),
-(5005, 1005, 3, 'P', 42.97, '2026-09-10', 'Normal', 'Clerk04', 'Pending order'),
-(5006, 1006, 3, 'C', 122.40, '2026-09-12', 'High', 'Clerk05', 'Food purchase'),
-(5007, 1002, 4, 'C', 799.99, '2026-09-15', 'High', 'Clerk06', 'Laptop purchase'),
-(5008, 1001, 1, 'C', 41.98, '2026-09-20', 'Normal', 'Clerk01', 'Repeat customer'),
-(5009, 1004, 4, 'P', 299.98, '2026-09-22', 'Normal', 'Clerk06', 'Office furniture'),
-(5010, 1005, 2, 'C', 53.97, '2026-09-25', 'Normal', 'Clerk02', 'Grocery purchase');
-
-INSERT INTO saleitems
-(si_orderkey, si_prodkey, si_quantity,
- si_unitprice, si_extendedprice, si_comment)
-VALUES
--- Order 5001
-(5001, 101, 2, 24.99, 49.98, 'Paper towels'),
-(5001, 102, 2, 4.99, 9.98, 'Water'),
-
--- Order 5002
-(5002, 104, 1, 649.99, 649.99, 'Television'),
-(5002, 102, 1, 4.99, 4.99, 'Water'),
-
--- Order 5003
-(5003, 105, 2, 21.99, 43.98, 'Detergent'),
-(5003, 103, 1, 2.99, 2.99, 'Bananas'),
-
--- Order 5004
-(5004, 109, 3, 149.99, 449.97, 'Office chairs'),
-
--- Order 5005
-(5005, 108, 1, 19.99, 19.99, 'Olive oil'),
-(5005, 105, 1, 21.99, 21.99, 'Detergent'),
-
--- Order 5006
-(5006, 106, 10, 5.99, 59.90, 'Roasted chicken'),
-(5006, 102, 5, 4.99, 24.95, 'Water'),
-(5006, 110, 2, 18.75, 37.55, 'Coffee'),
-
--- Order 5007
-(5007, 107, 1, 799.99, 799.99, 'Laptop'),
-
--- Order 5008
-(5008, 101, 1, 24.99, 24.99, 'Paper towels'),
-(5008, 110, 1, 16.99, 16.99, 'Coffee'),
-
--- Order 5009
-(5009, 109, 2, 149.99, 299.98, 'Office chairs'),
-
--- Order 5010
-(5010, 110, 2, 16.99, 33.98, 'Coffee'),
-(5010, 108, 1, 19.99, 19.99, 'Olive oil');
-
--- 1
-SELECT * FROM product;
-
--- 2
-SELECT * FROM customer;
-
--- 3
-SELECT p_name, p_retailprice
-FROM product
-WHERE p_retailprice > 20;
-
--- 4
-SELECT p_name, p_retailprice
-FROM product
-ORDER BY p_retailprice DESC;
-
--- 5
-SELECT c.c_name, m.m_name
-FROM customer c
-JOIN membership m
-    ON c.c_membershipkey = m.m_membershipkey;
-
--- 6
-SELECT s.s_orderkey, c.c_name, s.s_totalprice
-FROM sales s
-JOIN customer c
-    ON s.s_custkey = c.c_custkey;
-
--- 7
-SELECT s.s_orderkey, w.w_address
-FROM sales s
-JOIN warehouse w
-    ON s.s_warehousekey = w.w_warehousekey;
-
--- 8
-SELECT p.p_name, ps.st_quantity, w.w_address
-FROM productstock ps
-JOIN product p
-    ON ps.st_prodkey = p.p_partkey
-JOIN warehouse w
-    ON ps.st_warehousekey = w.w_warehousekey;
-
--- 9
-SELECT p.p_name, s.s_name
-FROM productsupply ps
-JOIN product p
-    ON ps.ps_prodkey = p.p_partkey
-JOIN supplier s
-    ON ps.ps_suppkey = s.s_suppkey;
-
--- 10
-SELECT p.p_name, SUM(ps.st_quantity) AS total_stock
-FROM product p
-JOIN productstock ps
-    ON p.p_partkey = ps.st_prodkey
-GROUP BY p.p_partkey, p.p_name;
-
--- 11
-SELECT c.c_name, SUM(s.s_totalprice) AS amount_spent
-FROM customer c
-JOIN sales s
-    ON c.c_custkey = s.s_custkey
-GROUP BY c.c_custkey, c.c_name;
-
--- 12
-SELECT w.w_address, SUM(s.s_totalprice) AS revenue
-FROM warehouse w
-JOIN sales s
-    ON w.w_warehousekey = s.s_warehousekey
-GROUP BY w.w_warehousekey, w.w_address;
-
--- 13
-SELECT p.p_name, COUNT(ps.ps_suppkey) AS supplier_count
-FROM product p
-JOIN productsupply ps
-    ON p.p_partkey = ps.ps_prodkey
-GROUP BY p.p_partkey, p.p_name
-HAVING COUNT(ps.ps_suppkey) > 1;
-
--- 14
-SELECT p.p_name
-FROM product p
-LEFT JOIN saleitems si
-    ON p.p_partkey = si.si_prodkey
-WHERE si.si_prodkey IS NULL;
-
--- 15
-SELECT AVG(p_retailprice) AS average_product_price
-FROM product;
-
--- 16
-SELECT MAX(p_retailprice) AS most_expensive
-FROM product;
-
--- 17
-SELECT MIN(p_retailprice) AS least_expensive
-FROM product;
-
--- 18
-SELECT COUNT(*) AS customer_count
-FROM customer;
-
--- 19
-SELECT *
-FROM productstock
-WHERE st_quantity < 20;
-
--- 20
-SELECT si.si_orderkey,
-       SUM(si.si_quantity * si.si_unitprice) AS calculated_total
-FROM saleitems si
-GROUP BY si.si_orderkey;
-
--- 21
-INSERT INTO membership
-VALUES (3, 'Executive', 130.00, 'Executive membership');
-
--- 22
-INSERT INTO warehouse
-VALUES (3, '300 Warehouse Road', 'New warehouse');
-
--- 23
+-- 3: Add Product
+-- Inserts a bottled water product with its price and description.
 INSERT INTO product
 VALUES (
-    900,
+    901,
     'Bottled Water',
     'Kirkland',
     'Kirkland',
@@ -302,10 +81,11 @@ VALUES (
     '40-pack'
 );
 
--- 24
+-- 4: Add Supplier
+-- Inserts a new supplier responsible for providing bottled water.
 INSERT INTO supplier
 VALUES (
-    50,
+    51,
     'Water Supply Co',
     '500 Supplier St',
     '2095559000',
@@ -313,41 +93,312 @@ VALUES (
     'Water supplier'
 );
 
--- 25
+-- 5: Connect Product and Supplier
+-- Creates a product-supplier relationship and records available
+-- quantity and restocking cost.
 INSERT INTO productsupply
-VALUES (900, 50, 500, 3.00, 'Primary supplier');
+VALUES (901, 51, 500, 3.00, 'Primary supplier');
 
--- 26
+-- 6: Add Warehouse Inventory
+-- Adds bottled water inventory to the newly created warehouse.
 INSERT INTO productstock
-VALUES (900, 3, 200);
+VALUES (901, 5, 200);
 
--- 27
+-- 7: Update Product Price
+-- Changes the retail price of the bottled water product.
 UPDATE product
 SET p_retailprice = 5.49
-WHERE p_partkey = 900;
+WHERE p_partkey = 901;
 
--- 28
+-- 8: Restock Inventory
+-- Increases the bottled water inventory quantity by 100 units.
 UPDATE productstock
 SET st_quantity = st_quantity + 100
-WHERE st_prodkey = 900
-  AND st_warehousekey = 3;
+WHERE st_prodkey = 901
+  AND st_warehousekey = 5;
 
--- 29
+-- 9: Update Customer Membership
+-- Changes customer 1001 to membership type 3.
 UPDATE customer
 SET c_membershipkey = 3
 WHERE c_custkey = 1001;
 
--- 30
+-- 10: Update Order Status
+-- Changes sales order 5005 to completed status.
 UPDATE sales
 SET s_orderstatus = 'C'
-WHERE s_orderkey = 10001;
+WHERE s_orderkey = 5005;
 
--- 31
+-- 11: Delete Inventory Record
+-- Deletes the bottled water inventory record from warehouse 5.
 DELETE FROM productstock
-WHERE st_prodkey = 900
-  AND st_warehousekey = 3;
+WHERE st_prodkey = 901
+  AND st_warehousekey = 5;
 
--- 32
+-- 12: Delete Product-Supplier Relationship
+-- Removes the association between bottled water and its supplier.
 DELETE FROM productsupply
-WHERE ps_prodkey = 900
-  AND ps_suppkey = 50;
+WHERE ps_prodkey = 901
+  AND ps_suppkey = 51;
+
+-- SECTION 2: INTERMEDIATE STATEMENTS (13-22)
+-- 13: Customer Membership Information
+-- Joins customers and memberships to show each customer's
+-- membership type.
+SELECT c.c_name, m.m_name
+FROM customer c
+JOIN membership m
+    ON c.c_membershipkey = m.m_membershipkey;
+
+-- 14: Customer Sales Information
+-- Joins sales and customers to display order numbers,
+-- customer names, and order totals.
+SELECT s.s_orderkey, c.c_name, s.s_totalprice
+FROM sales s
+JOIN customer c
+    ON s.s_custkey = c.c_custkey;
+
+-- 15: Warehouse Sales Information
+-- Joins sales and warehouses to show which warehouse
+-- is associated with each sales order.
+SELECT s.s_orderkey, w.w_address
+FROM sales s
+JOIN warehouse w
+    ON s.s_warehousekey = w.w_warehousekey;
+
+-- 16: Warehouse Product Inventory
+-- Joins products, inventory, and warehouses to display
+-- product names, quantities, and warehouse addresses.
+SELECT p.p_name, ps.st_quantity, w.w_address
+FROM productstock ps
+JOIN product p
+    ON ps.st_prodkey = p.p_partkey
+JOIN warehouse w
+    ON ps.st_warehousekey = w.w_warehousekey;
+
+-- 17: Product Supplier Information
+-- Joins products with their suppliers to identify
+-- which supplier provides each product.
+SELECT p.p_name, s.s_name
+FROM productsupply ps
+JOIN product p
+    ON ps.ps_prodkey = p.p_partkey
+JOIN supplier s
+    ON ps.ps_suppkey = s.s_suppkey;
+
+-- 18: Total Inventory Per Product
+-- Uses SUM and GROUP BY to calculate the total
+-- stock quantity of each product across warehouses.
+SELECT p.p_name, SUM(ps.st_quantity) AS total_stock
+FROM product p
+JOIN productstock ps
+    ON p.p_partkey = ps.st_prodkey
+GROUP BY p.p_partkey, p.p_name;
+
+-- 19: Customer Spending
+-- Uses SUM and GROUP BY to calculate the total
+-- amount spent by each customer.
+SELECT c.c_name, SUM(s.s_totalprice) AS amount_spent
+FROM customer c
+JOIN sales s
+    ON c.c_custkey = s.s_custkey
+GROUP BY c.c_custkey, c.c_name;
+
+-- 20: Warehouse Revenue
+-- Calculates the total recorded sales value
+-- associated with each warehouse.
+SELECT w.w_address, SUM(s.s_totalprice) AS revenue
+FROM warehouse w
+JOIN sales s
+    ON w.w_warehousekey = s.s_warehousekey
+GROUP BY w.w_warehousekey, w.w_address;
+
+-- 21: Products With Multiple Suppliers
+-- Uses GROUP BY and HAVING to find products
+-- that are supplied by more than one supplier.
+SELECT p.p_name, COUNT(ps.ps_suppkey) AS supplier_count
+FROM product p
+JOIN productsupply ps
+    ON p.p_partkey = ps.ps_prodkey
+GROUP BY p.p_partkey, p.p_name
+HAVING COUNT(ps.ps_suppkey) > 1;
+
+-- 22: Products Without Sales
+-- Uses LEFT JOIN to identify products that
+-- have never appeared in a sales order.
+SELECT p.p_name
+FROM product p
+LEFT JOIN saleitems si
+    ON p.p_partkey = si.si_prodkey
+WHERE si.si_prodkey IS NULL;
+
+-- SECTION 3: COMPLEX STATEMENTS (23-32)
+-- 23. Product Inventory Summary
+-- Uses a CTE to calculate total warehouse stock for each
+-- product and displays the results alongside product details.
+WITH inventory_summary AS (
+    SELECT st_prodkey,
+           SUM(st_quantity) AS total_stock
+    FROM productstock
+    GROUP BY st_prodkey
+)
+SELECT p.p_name,
+       p.p_retailprice,
+       COALESCE(i.total_stock, 0) AS total_stock
+FROM product p
+LEFT JOIN inventory_summary i
+    ON p.p_partkey = i.st_prodkey;
+
+-- 24. Customers Without Orders
+-- Uses a correlated NOT EXISTS subquery to find customers
+-- who have not placed any sales orders.
+SELECT c.c_name
+FROM customer c
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM sales s
+    WHERE s.s_custkey = c.c_custkey
+);
+
+-- 25. Products With Suppliers
+-- Finds products costing more than $20 that have
+-- at least one supplier associated with them.
+SELECT p.p_name, p.p_retailprice
+FROM product p
+WHERE p.p_retailprice > 20
+AND EXISTS (
+    SELECT 1
+    FROM productsupply ps
+    WHERE ps.ps_prodkey = p.p_partkey
+);
+
+-- 26. Rank Products by Price
+-- Uses ROW_NUMBER to assign a ranking to each product,
+-- starting with the most expensive product.
+SELECT p_name,
+       p_retailprice,
+       ROW_NUMBER() OVER (
+           ORDER BY p_retailprice DESC
+       ) AS price_rank
+FROM product
+ORDER BY p_retailprice DESC;
+
+-- 27. Compare Product Prices to the Average
+-- Uses a CTE to calculate the average product price.
+-- CASE identifies whether each product is above or below the average.
+WITH avg_price AS (
+    SELECT AVG(p_retailprice) AS average_price
+    FROM product
+)
+SELECT p.p_name,
+       p.p_retailprice,
+       ROUND(a.average_price, 2) AS average_price,
+       CASE
+           WHEN p.p_retailprice > a.average_price THEN 'Above average'
+           WHEN p.p_retailprice < a.average_price THEN 'Below average'
+           ELSE 'At average'
+       END AS price_category
+FROM product p
+CROSS JOIN avg_price a
+ORDER BY p.p_retailprice DESC;
+
+-- 28. Rank Product Categories by Maximum Price
+-- Finds the most expensive product price in each category.
+-- DENSE_RANK ranks categories without skipping numbers for ties.
+WITH category_prices AS (
+    SELECT p_type,
+           MAX(p_retailprice) AS highest_price
+    FROM product
+    GROUP BY p_type
+)
+SELECT p_type,
+       highest_price,
+       DENSE_RANK() OVER (
+           ORDER BY highest_price DESC
+       ) AS price_rank
+FROM category_prices
+ORDER BY price_rank;
+
+-- 29. Products Available at Two Warehouses
+-- Uses INTERSECT to identify products stored
+-- at both warehouse 1 and warehouse 2.
+WITH shared_products AS (
+    SELECT st_prodkey
+    FROM productstock
+    WHERE st_warehousekey = 1
+
+    INTERSECT
+
+    SELECT st_prodkey
+    FROM productstock
+    WHERE st_warehousekey = 2
+)
+SELECT p.p_name
+FROM shared_products sp
+JOIN product p
+    ON sp.st_prodkey = p.p_partkey
+ORDER BY p.p_name;
+
+-- 30. Customer and Supplier Directory
+-- Uses UNION to combine customer and supplier names
+-- into a single contact directory without duplicates.
+SELECT c_name AS contact_name
+FROM customer
+
+UNION
+
+SELECT s_name
+FROM supplier
+
+ORDER BY contact_name;
+
+-- 31. Low-Stock Products Without Backup Inventory
+-- Uses EXCEPT to find products with fewer than 20 units
+-- in warehouse 1 that lack at least 20 units in warehouse 2.
+WITH low_stock_products AS (
+    SELECT st_prodkey
+    FROM productstock
+    WHERE st_warehousekey = 1
+      AND st_quantity < 20
+
+    EXCEPT
+
+    SELECT st_prodkey
+    FROM productstock
+    WHERE st_warehousekey = 2
+      AND st_quantity >= 20
+)
+SELECT p.p_name, st.st_quantity
+FROM low_stock_products l
+JOIN product p
+    ON l.st_prodkey = p.p_partkey
+JOIN productstock st
+    ON st.st_prodkey = l.st_prodkey
+   AND st.st_warehousekey = 1
+ORDER BY st.st_quantity;
+
+-- 32. Sales Order Total Verification and Ranking
+-- Uses a CTE to calculate each order total from its items.
+-- DENSE_RANK ranks orders by value and CASE checks stored totals.
+WITH order_totals AS (
+    SELECT si_orderkey,
+           ROUND(SUM(si_quantity * si_unitprice), 2)
+           AS calculated_total
+    FROM saleitems
+    GROUP BY si_orderkey
+)
+SELECT o.si_orderkey,
+       o.calculated_total,
+       s.s_totalprice,
+       CASE
+           WHEN ABS(o.calculated_total - s.s_totalprice) < 0.005
+               THEN 'Matches'
+           ELSE 'Mismatch'
+       END AS total_check,
+       DENSE_RANK() OVER (
+           ORDER BY o.calculated_total DESC
+       ) AS order_rank
+FROM order_totals o
+JOIN sales s
+    ON o.si_orderkey = s.s_orderkey
+ORDER BY order_rank;
