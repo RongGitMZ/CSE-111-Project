@@ -175,15 +175,24 @@ public class CostlyCoApp {
     }
 
     private void addMembership() throws SQLException {
-        executeUpdate("");
+        executeUpdate(
+            "INSERT INTO membership (m_membershipkey, m_name, m_annualfee, m_description) VALUES (?, ?, ?, ?)",
+            readInt("Membership ID: "), readText("Membership name: "),
+            readDouble("Annual fee: "), readText("Description: "));
     }
 
     private void addWarehouse() throws SQLException {
-        executeUpdate("");
+        executeUpdate(
+            "INSERT INTO warehouse (w_warehousekey, w_address, w_comment) VALUES (?, ?, ?)",
+            readInt("Warehouse ID: "), readText("Address: "), readText("Comment: "));
     }
 
     private void addProduct() throws SQLException {
-        executeUpdate("");
+        executeUpdate(
+            "INSERT INTO product (p_partkey, p_name, p_mfgr, p_brand, p_type, p_retailprice, p_comment) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            readInt("Product ID: "), readText("Name: "), readText("Manufacturer: "),
+            readText("Brand: "), readText("Type: "), readDouble("Retail price: "),
+            readText("Comment: "));
     }
 
     private void addSupplier() throws SQLException {
