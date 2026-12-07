@@ -5,11 +5,18 @@ public class CostlyCoApp {
     private final Connection connection;
     private final Scanner input = new Scanner(System.in);
 
+    // Connects the java app to the database. Enables foreign keys and 
+    // Sets auto commit to false so changes can be committed or rolled back.
     public CostlyCoApp(String database) throws Exception {
         Class.forName("org.sqlite.JDBC");
         connection = DriverManager.getConnection("jdbc:sqlite:" + database);
+
+        // Enable foreign keys before starting transactions.
+        try (Statement statement = connection.createStatement()) {
+            statement.execute("PRAGMA foreign_keys = ON");
+        }
+
         connection.setAutoCommit(false);
-        connection.createStatement().execute("PRAGMA foreign_keys = ON");
     }
 
     public void run() {
@@ -195,24 +202,55 @@ public class CostlyCoApp {
             readText("Comment: "));
     }
 
+    // Statement 4: Adds a new supplier to the database.
     private void addSupplier() throws SQLException {
-        executeUpdate("");
+        executeUpdate("INSERT INTO supplier (s_suppkey, s_name, s_address, s_phone, s_acctbal, s_comment) VALUES (?, ?, ?, ?, ?, ?)",
+        readInt("Supplier ID: "),
+        readText("Supplier name: "),
+        readText("Address: "),
+        readText("Phone: "),
+        readDouble("Account balance: "),
+        readText("Comment: "));
     }
 
+    // Statement 5: Connects an existing product to a supplier.
     private void connectProductSupplier() throws SQLException {
-        executeUpdate("");
+        executeUpdate("INSERT INTO productsupply (ps_prodkey, ps_suppkey, ps_availqty, ps_resuppcost, ps_comment) VALUES (?, ?, ?, ?, ?)",
+            readInt("Product ID: "),
+            readInt("Supplier ID: "),
+            readInt("Available quantity: "),
+            readDouble("Restocking cost: "),
+            readText("Comment: "));
     }
 
+    // Statement 6: Adds an inventory record for a product at a warehouse.
     private void addWarehouseInventory() throws SQLException {
-        executeUpdate("");
+        executeUpdate("INSERT INTO productstock (st_prodkey, st_warehousekey, st_quantity) VALUES (?, ?, ?)",
+            readInt("Product ID: "),
+            readInt("Warehouse ID: "),
+            readInt("Quantity: "));
     }
 
+    // Statement 7: Updates the retail price of an existing product.
     private void updateProductPrice() throws SQLException {
-        executeUpdate("");
+        executeUpdate("UPDATE product SET p_retailprice = ? WHERE p_partkey = ?",
+            readDouble("New retail price: "),
+            readInt("Product ID: "));
     }
-
+    // Statement 8: Increases the quantity of a product at a warehouse.
     private void restockInventory() throws SQLException {
-        executeUpdate("");
+        int product = readInt("Product ID: ");
+        int warehouse = readInt("Warehouse ID: ");
+        int quantity = readInt("Quantity to add: ");
+
+        if (quantity <= 0) {
+            System.out.println("Quantity must be positive.");
+            return;
+        }
+
+        executeUpdate(
+            "UPDATE productstock SET st_quantity = st_quantity + ? WHERE st_prodkey = ? AND st_warehousekey = ?",
+            quantity, product, warehouse);
     }
 
     private void updateCustomerMembership() throws SQLException {
@@ -223,8 +261,12 @@ public class CostlyCoApp {
         executeUpdate("");
     }
 
+    // Statement 11: Removes an inventory record from a warehouse.
     private void deleteInventory() throws SQLException {
-        executeUpdate("");
+        executeUpdate(
+            "DELETE FROM productstock WHERE st_prodkey = ? AND st_warehousekey = ?",
+            readInt("Product ID: "),
+            readInt("Warehouse ID: "));
     }
 
     private void deleteProductSupplier() throws SQLException {
@@ -246,35 +288,136 @@ public class CostlyCoApp {
     private void showProductSuppliers() throws SQLException {
         executeQuery("SELECT p.p_name, s.s_name FROM productsupply ps JOIN product p ON ps.ps_prodkey = p.p_partkey JOIN supplier s ON ps.ps_suppkey = s.s_suppkey");
     }
+
+    // Statement 18: Displays the total inventory of each product.
     private void showInventoryPerProduct() throws SQLException {
-        executeQuery("");
+        executeQuery(
+            "SELECT p.p_name, SUM(ps.st_quantity) AS total_stock " +
+            "FROM product p " +
+            "JOIN productstock ps ON p.p_partkey = ps.st_prodkey " +
+            "GROUP BY p.p_partkey, p.p_name " +
+            "HAVING SUM(ps.st_quantity) >= ?",
+            readInt("Minimum total stock: "));
     }
+
+    // Statement 19: Calculates the total recorded spending of each customer.
     private void showCustomerSpending() throws SQLException {
-        executeQuery("");
+        executeQuery(
+            "SELECT c.c_name, ROUND(SUM(s.s_totalprice), 2) AS amount_spent " +
+            "FROM customer c " +
+            "JOIN sales s ON c.c_custkey = s.s_custkey " +
+            "GROUP BY c.c_custkey, c.c_name " +
+            "HAVING SUM(s.s_totalprice) >= ? " +
+            "ORDER BY amount_spent DESC",
+            readDouble("Minimum amount spent: "));
     }
+
+    // Statement 20: Calculates the total recorded sales at each warehouse.
     private void showWarehouseRevenue() throws SQLException {
-        executeQuery("");
+        executeQuery(
+            "SELECT w.w_address, ROUND(SUM(s.s_totalprice), 2) AS revenue " +
+            "FROM warehouse w " +
+            "JOIN sales s ON w.w_warehousekey = s.s_warehousekey " +
+            "GROUP BY w.w_warehousekey, w.w_address " +
+            "HAVING SUM(s.s_totalprice) >= ? " +
+            "ORDER BY revenue DESC",
+            readDouble("Minimum revenue: "));
     }
+
+    // Statement 21: Displays products with a specified number of suppliers.
     private void showProductsWithMultipleSuppliers() throws SQLException {
-        executeQuery("");
+        executeQuery(
+            "SELECT p.p_name, COUNT(ps.ps_suppkey) AS supplier_count " +
+            "FROM product p " +
+            "JOIN productsupply ps ON p.p_partkey = ps.ps_prodkey " +
+            "GROUP BY p.p_partkey, p.p_name " +
+            "HAVING COUNT(ps.ps_suppkey) >= ? " +
+            "ORDER BY supplier_count DESC, p.p_name",
+            readInt("Minimum number of suppliers: "));
     }
+
+    // Statement 22: Finds products that have not appeared in any sale.
     private void showProductsWithoutSales() throws SQLException {
-        executeQuery("");
+         executeQuery(
+        "SELECT p.p_name " +
+        "FROM product p " +
+        "LEFT JOIN saleitems si ON p.p_partkey = si.si_prodkey " +
+        "WHERE si.si_prodkey IS NULL AND p.p_name LIKE ? " +
+        "ORDER BY p.p_name",
+        "%" + readText("Product name (leave blank for all): ") + "%");
     }
+
+    // Statement 23: Summarizes the total inventory of each product.
     private void showProductInventorySummary() throws SQLException {
-        executeQuery("");
+        executeQuery(
+            "WITH inventory_summary AS ( " +
+            "SELECT st_prodkey, SUM(st_quantity) AS total_stock " +
+            "FROM productstock GROUP BY st_prodkey) " +
+            "SELECT p.p_name, p.p_retailprice, " +
+            "COALESCE(i.total_stock, 0) AS total_stock " +
+            "FROM product p " +
+            "LEFT JOIN inventory_summary i ON p.p_partkey = i.st_prodkey " +
+            "WHERE COALESCE(i.total_stock, 0) >= ? " +
+            "ORDER BY total_stock DESC, p.p_partkey",
+            readInt("Minimum total stock: "));
     }
+
+    // Statement 24: Finds customers who have not placed any orders.
     private void showCustomersWithoutOrders() throws SQLException {
-        executeQuery("");
+        executeQuery(
+            "SELECT c.c_name FROM customer c " +
+            "WHERE NOT EXISTS ( " +
+            "SELECT 1 FROM sales s " +
+            "WHERE s.s_custkey = c.c_custkey) " +
+            "AND c.c_name LIKE ?",
+            "%" + readText("Customer name (leave blank for all): ") + "%");
     }
+
+    // Statement 25: Finds products above a specified retail price.
     private void showExpensiveSuppliedProducts() throws SQLException {
-        executeQuery("");
+        executeQuery(
+            "SELECT p.p_name, p.p_retailprice FROM product p " +
+            "WHERE p.p_retailprice > ? " +
+            "AND EXISTS ( " +
+            "SELECT 1 FROM productsupply ps " +
+            "WHERE ps.ps_prodkey = p.p_partkey) " +
+            "ORDER BY p.p_retailprice DESC, p.p_partkey",
+            readDouble("Minimum product price: "));
     }
+
+    // Statement 26: Ranks products from highest to lowest retail price.
     private void showProductsByPrice() throws SQLException {
-        executeQuery("");
+        int limit = readInt("Number of products to display: ");
+        
+        // Rejects negative numbers
+        if (limit <= 0) {
+            System.out.println("Number must be positive.");
+            return;
+        }
+
+        executeQuery(
+            "SELECT p_name, p_retailprice, " +
+            "ROW_NUMBER() OVER (ORDER BY p_retailprice DESC, p_partkey) AS price_rank " +
+            "FROM product " +
+            "ORDER BY price_rank LIMIT ?",
+            limit);
     }
+
+    // Statement 27: Compares product prices to the overall average price.
     private void compareProductPricesToAverage() throws SQLException {
-        executeQuery("");
+        executeQuery(
+            "WITH avg_price AS ( " +
+            "SELECT AVG(p_retailprice) AS average_price FROM product) " +
+            "SELECT p.p_name, p.p_retailprice, " +
+            "ROUND(a.average_price, 2) AS average_price, " +
+            "CASE " +
+            "WHEN p.p_retailprice > a.average_price THEN 'Above average' " +
+            "WHEN p.p_retailprice < a.average_price THEN 'Below average' " +
+            "ELSE 'At average' END AS price_category " +
+            "FROM product p CROSS JOIN avg_price a " +
+            "WHERE p.p_name LIKE ? " +
+            "ORDER BY p.p_retailprice DESC",
+            "%" + readText("Product name (leave blank for all): ") + "%");
     }
     private void rankProductCategories() throws SQLException {
         executeQuery("");
