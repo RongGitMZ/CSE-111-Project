@@ -254,11 +254,23 @@ public class CostlyCoApp {
     }
 
     private void updateCustomerMembership() throws SQLException {
-        executeUpdate("");
+        executeUpdate(
+            "UPDATE customer SET c_membershipkey = ? WHERE c_custkey = ?",
+            readInt("Membership ID: "),
+            readInt("Customer ID: "));
     }
 
     private void updateOrderStatus() throws SQLException {
-        executeUpdate("");
+        String status = readText("New order status (P or C): ").toUpperCase();
+        if (!status.equals("P") && !status.equals("C")) {
+            System.out.println("Status must be P or C.");
+            return;
+        }
+
+        executeUpdate(
+            "UPDATE sales SET s_orderstatus = ? WHERE s_orderkey = ?",
+            status,
+            readInt("Order ID: "));
     }
 
     // Statement 11: Removes an inventory record from a warehouse.
@@ -270,7 +282,10 @@ public class CostlyCoApp {
     }
 
     private void deleteProductSupplier() throws SQLException {
-        executeUpdate("");
+        executeUpdate(
+            "DELETE FROM productsupply WHERE ps_prodkey = ? AND ps_suppkey = ?",
+            readInt("Product ID: "),
+            readInt("Supplier ID: "));
     }
 
     private void showCustomerMemberships() throws SQLException {
@@ -420,19 +435,64 @@ public class CostlyCoApp {
             "%" + readText("Product name (leave blank for all): ") + "%");
     }
     private void rankProductCategories() throws SQLException {
-        executeQuery("");
+        executeQuery(
+            "WITH category_prices AS (" +
+            "SELECT p_type, MAX(p_retailprice) AS highest_price " +
+            "FROM product GROUP BY p_type) " +
+            "SELECT p_type, highest_price, " +
+            "DENSE_RANK() OVER (ORDER BY highest_price DESC) AS price_rank " +
+            "FROM category_prices " +
+            "ORDER BY price_rank");
     }
     private void showSharedWarehouseProducts() throws SQLException {
-        executeQuery("");
+        executeQuery(
+            "WITH shared_products AS (" +
+            "SELECT st_prodkey FROM productstock WHERE st_warehousekey = 1 " +
+            "INTERSECT " +
+            "SELECT st_prodkey FROM productstock WHERE st_warehousekey = 2) " +
+            "SELECT p.p_name " +
+            "FROM shared_products sp " +
+            "JOIN product p ON sp.st_prodkey = p.p_partkey " +
+            "ORDER BY p.p_name");
     }
     private void showContactDirectory() throws SQLException {
-        executeQuery("");
+        executeQuery(
+            "SELECT c_name AS contact_name FROM customer " +
+            "UNION " +
+            "SELECT s_name FROM supplier " +
+            "ORDER BY contact_name");
     }
     private void showLowStockProducts() throws SQLException {
-        executeQuery("");
-        }
+        executeQuery(
+            "WITH low_stock_products AS (" +
+            "SELECT st_prodkey FROM productstock " +
+            "WHERE st_warehousekey = 1 AND st_quantity < 20 " +
+            "EXCEPT " +
+            "SELECT st_prodkey FROM productstock " +
+            "WHERE st_warehousekey = 2 AND st_quantity >= 20) " +
+            "SELECT p.p_name, st.st_quantity " +
+            "FROM low_stock_products l " +
+            "JOIN product p ON l.st_prodkey = p.p_partkey " +
+            "JOIN productstock st " +
+            "ON st.st_prodkey = l.st_prodkey " +
+            "AND st.st_warehousekey = 1 " +
+            "ORDER BY st.st_quantity");
+    }
     private void verifySalesTotals() throws SQLException {
-        executeQuery("");
+        executeQuery(
+            "WITH order_totals AS (" +
+            "SELECT si_orderkey, " +
+            "ROUND(SUM(si_quantity * si_unitprice), 2) AS calculated_total " +
+            "FROM saleitems GROUP BY si_orderkey) " +
+            "SELECT o.si_orderkey, o.calculated_total, s.s_totalprice, " +
+            "CASE " +
+            "WHEN ABS(o.calculated_total - s.s_totalprice) < 0.005 THEN 'Matches' " +
+            "ELSE 'Mismatch' END AS total_check, " +
+            "DENSE_RANK() OVER (" +
+            "ORDER BY o.calculated_total DESC) AS order_rank " +
+            "FROM order_totals o " +
+            "JOIN sales s ON o.si_orderkey = s.s_orderkey " +
+            "ORDER BY order_rank");
     }
 
     public void close() {
