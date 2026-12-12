@@ -1,0 +1,12 @@
+# Compiled Java files
+*.class
+
+# Temporary testing databases
+checkpoint3-test.sqlite3
+checkpoint3-demo.sqlite3
+checkpoint3-final-test.sqlite3
+
+# Temporary SQLite files
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm

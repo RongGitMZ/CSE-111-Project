@@ -56,9 +56,9 @@ public class CostlyCoApp {
         System.out.println("    == add ==");
         System.out.println("    1: Add membership               2: Add warehouse");
         System.out.println("    3: Add product                  4: Add supplier");
+        System.out.println("    5: Connect product to supplier");
         System.out.println("    6: Add warehouse inventory");
         System.out.println("    == update ==");
-        System.out.println("    5: Connect product to supplier");
         System.out.println("    7: Update product price         8: Restock inventory");
         System.out.println("    9: Update customer membership   10: Update order status");
         System.out.println("    == delete ==");
@@ -82,9 +82,9 @@ public class CostlyCoApp {
         System.out.println("    26: Show products by price");
         System.out.println("    27: Compare product prices to average");
         System.out.println("    28: Rank product categories");
-        System.out.println("    29: Show shared warehouse products");
+        System.out.println("    29: Show products shared by two warehouses");
         System.out.println("    30: Show contact directory");
-        System.out.println("    31: Show low stock products");
+        System.out.println("    31: Show low stock products without sufficient backup stock");
         System.out.println("    32: Verify sales totals");
         System.out.println("Enter 1-32 to run a statement, or 0 to exit.");
         System.out.print("Selection: ");
@@ -176,55 +176,67 @@ public class CostlyCoApp {
             }
         }
     }
-
+    // Displays query results using column widths based on their contents.
     private void printResultSet(ResultSet result) throws SQLException {
         ResultSetMetaData metadata = result.getMetaData();
         int columns = metadata.getColumnCount();
         String[] headings = new String[columns];
         int[] widths = new int[columns];
+        java.util.List<String[]> rows = new java.util.ArrayList<>();
 
         for (int i = 1; i <= columns; i++) {
             headings[i - 1] = metadata.getColumnLabel(i);
             widths[i - 1] = Math.max(headings[i - 1].length(), 12);
+        }
+
+        while (result.next()) {
+            String[] row = new String[columns];
+        
+            for (int i = 1; i <= columns; i++) {
+                String value = result.getString(i);
+                if (value == null) value = "";
+            
+                row[i - 1] = value;
+                widths[i - 1] = Math.max(widths[i - 1], value.length());
+            }
+        
+            rows.add(row);
+        }
+
+        for (int i = 1; i <= columns; i++) {
             System.out.printf("%-" + widths[i - 1] + "s", headings[i - 1]);
             if (i < columns) System.out.print(" | ");
         }
+
         System.out.println();
         for (int width : widths) {
             for (int i = 0; i < width; i++) System.out.print("-");
         }
         System.out.println();
 
-        boolean hasRows = false;
-        while (result.next()) {
-            hasRows = true;
+        for (String[] row : rows) {
             for (int i = 1; i <= columns; i++) {
-                String value = result.getString(i);
-                if (value == null) value = "";
-                String trimmed = value.length() > widths[i - 1]
-                        ? value.substring(0, widths[i - 1])
-                        : value;
-                System.out.printf("%-" + widths[i - 1] + "s", trimmed);
+                System.out.printf("%-" + widths[i - 1] + "s", row[i - 1]);
                 if (i < columns) System.out.print(" | ");
             }
             System.out.println();
         }
-        if (!hasRows) System.out.println("(No rows)");
+        if (rows.isEmpty()) System.out.println("(No rows)");
     }
-
+    // Statement 1: Adds a new membership type.
     private void addMembership() throws SQLException {
         executeUpdate(
             "INSERT INTO membership (m_membershipkey, m_name, m_annualfee, m_description) VALUES (?, ?, ?, ?)",
             readInt("Membership ID: "), readText("Membership name: "),
             readDouble("Annual fee: "), readText("Description: "));
     }
-
+    // Statement 2: Adds a new warehouse.
     private void addWarehouse() throws SQLException {
         executeUpdate(
             "INSERT INTO warehouse (w_warehousekey, w_address, w_comment) VALUES (?, ?, ?)",
             readInt("Warehouse ID: "), readText("Address: "), readText("Comment: "));
     }
-
+    // Statement 3: Adds a new product.
     private void addProduct() throws SQLException {
         executeUpdate(
             "INSERT INTO product (p_partkey, p_name, p_mfgr, p_brand, p_type, p_retailprice, p_comment) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -283,14 +295,14 @@ public class CostlyCoApp {
             "UPDATE productstock SET st_quantity = st_quantity + ? WHERE st_prodkey = ? AND st_warehousekey = ?",
             quantity, product, warehouse);
     }
-
+    // Statement 9: Updates a customer's membership.
     private void updateCustomerMembership() throws SQLException {
         executeUpdate(
             "UPDATE customer SET c_membershipkey = ? WHERE c_custkey = ?",
             readInt("Membership ID: "),
             readInt("Customer ID: "));
     }
-
+    // Statement 10: Updates the status of an order.
     private void updateOrderStatus() throws SQLException {
         String status = readText("New order status (P or C): ").toUpperCase();
         if (!status.equals("P") && !status.equals("C")) {
@@ -311,26 +323,37 @@ public class CostlyCoApp {
             readInt("Product ID: "),
             readInt("Warehouse ID: "));
     }
-
+    // Statement 12: Removes a product-supplier connection.
     private void deleteProductSupplier() throws SQLException {
         executeUpdate(
             "DELETE FROM productsupply WHERE ps_prodkey = ? AND ps_suppkey = ?",
             readInt("Product ID: "),
             readInt("Supplier ID: "));
     }
-
+    // Statement 13: Displays customer memberships.
     private void showCustomerMemberships() throws SQLException {
         executeQuery("SELECT c.c_name, m.m_name FROM customer c JOIN membership m ON c.c_membershipkey = m.m_membershipkey");
     }
+    // Statement 14: Displays customer sales records.
     private void showCustomerSales() throws SQLException {
         executeQuery("SELECT s.s_orderkey, c.c_name, s.s_totalprice FROM sales s JOIN customer c ON s.s_custkey = c.c_custkey");
     }
+    // Statement 15: Displays orders and their warehouses.
     private void showWarehouseSales() throws SQLException {
         executeQuery("SELECT s.s_orderkey, w.w_address FROM sales s JOIN warehouse w ON s.s_warehousekey = w.w_warehousekey");
     }
+    // Statement 16: Displays warehouse inventory using a SQL view.
     private void showWarehouseInventory() throws SQLException {
-        executeQuery("SELECT p.p_name, ps.st_quantity, w.w_address FROM productstock ps JOIN product p ON ps.st_prodkey = p.p_partkey JOIN warehouse w ON ps.st_warehousekey = w.w_warehousekey");
+        int warehouse = readInt("Warehouse ID (0 for all): ");
+
+        executeQuery(
+            "SELECT p_name, st_quantity, w_address " +
+            "FROM warehouse_inventory " +
+            "WHERE w_warehousekey = ? OR ? = 0",
+            warehouse, warehouse);
     }
+
+    // Statement 17: Displays products and their suppliers.
     private void showProductSuppliers() throws SQLException {
         executeQuery("SELECT p.p_name, s.s_name FROM productsupply ps JOIN product p ON ps.ps_prodkey = p.p_partkey JOIN supplier s ON ps.ps_suppkey = s.s_suppkey");
     }
@@ -465,6 +488,7 @@ public class CostlyCoApp {
             "ORDER BY p.p_retailprice DESC",
             "%" + readText("Product name (leave blank for all): ") + "%");
     }
+    // Statement 28: Ranks product categories by highest price.
     private void rankProductCategories() throws SQLException {
         executeQuery(
             "WITH category_prices AS (" +
@@ -475,17 +499,23 @@ public class CostlyCoApp {
             "FROM category_prices " +
             "ORDER BY price_rank");
     }
+    // Statement 29: Finds products shared by two warehouses.
     private void showSharedWarehouseProducts() throws SQLException {
+        int first = readInt("First warehouse ID: ");
+        int second = readInt("Second warehouse ID: ");
+
         executeQuery(
             "WITH shared_products AS (" +
-            "SELECT st_prodkey FROM productstock WHERE st_warehousekey = 1 " +
+            "SELECT st_prodkey FROM productstock WHERE st_warehousekey = ? " +
             "INTERSECT " +
-            "SELECT st_prodkey FROM productstock WHERE st_warehousekey = 2) " +
+            "SELECT st_prodkey FROM productstock WHERE st_warehousekey = ?) " +
             "SELECT p.p_name " +
             "FROM shared_products sp " +
             "JOIN product p ON sp.st_prodkey = p.p_partkey " +
-            "ORDER BY p.p_name");
+            "ORDER BY p.p_name",
+            first, second);
     }
+    // Statement 30: Combines customer and supplier names.
     private void showContactDirectory() throws SQLException {
         executeQuery(
             "SELECT c_name AS contact_name FROM customer " +
@@ -493,22 +523,28 @@ public class CostlyCoApp {
             "SELECT s_name FROM supplier " +
             "ORDER BY contact_name");
     }
+    // Statement 31: Finds low stock products without sufficient backup stock.
     private void showLowStockProducts() throws SQLException {
+        int warehouse = readInt("Warehouse ID: ");
+        int backup = readInt("Backup warehouse ID: ");
+        int minimum = readInt("Minimum stock threshold: ");
+
         executeQuery(
             "WITH low_stock_products AS (" +
             "SELECT st_prodkey FROM productstock " +
-            "WHERE st_warehousekey = 1 AND st_quantity < 20 " +
+            "WHERE st_warehousekey = ? AND st_quantity < ? " +
             "EXCEPT " +
             "SELECT st_prodkey FROM productstock " +
-            "WHERE st_warehousekey = 2 AND st_quantity >= 20) " +
+            "WHERE st_warehousekey = ? AND st_quantity >= ?) " +
             "SELECT p.p_name, st.st_quantity " +
             "FROM low_stock_products l " +
             "JOIN product p ON l.st_prodkey = p.p_partkey " +
             "JOIN productstock st " +
             "ON st.st_prodkey = l.st_prodkey " +
-            "AND st.st_warehousekey = 1 " +
-            "ORDER BY st.st_quantity");
+            "AND st.st_warehousekey = ? " +
+            "ORDER BY st.st_quantity", warehouse, minimum, backup, minimum, warehouse);
     }
+    // Statement 32: Compares calculated and recorded sales totals.
     private void verifySalesTotals() throws SQLException {
         executeQuery(
             "WITH order_totals AS (" +
